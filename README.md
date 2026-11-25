@@ -1,3 +1,6 @@
+> [!NOTE]
+> **This is a fork**, kept working for [ComfyUI-Continuity](https://github.com/roadmaus/ComfyUI-Continuity) after the original was archived. It carries fixes on top of [pollockjj/ComfyUI-MultiGPU](https://github.com/pollockjj/ComfyUI-MultiGPU), whose notice follows. The licence is unchanged: GPL-3.0.
+
 > [!IMPORTANT]
 > **This repository will be archived on 30 September 2026. It is no longer maintained.**
 >

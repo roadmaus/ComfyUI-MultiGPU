@@ -17,7 +17,12 @@ def _get_libcudart():
     """Load libcudart.so once and cache the handle."""
     global _libcudart
     if _libcudart is None:
-        _libcudart = ctypes.CDLL("libcudart.so")
+        # Local fix: a pip-installed torch ships only the versioned name
+        # (nvidia/cu13/lib/libcudart.so.13), which torch has already loaded.
+        try:
+            _libcudart = ctypes.CDLL("libcudart.so")
+        except OSError:
+            _libcudart = ctypes.CDLL("libcudart.so.13")
     return _libcudart
 
 
