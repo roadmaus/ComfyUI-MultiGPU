@@ -75,9 +75,11 @@ def _graph_requires_guard(module):
     return False
 
 
-def _safe_dynamic_load_list(self, default_device=None):
+def _safe_dynamic_load_list(self, default_device=None, modules=None):
     loading = []
     for n, m in _iter_named_modules_nonrecursive(self.model):
+        if modules is not None and m not in modules:
+            continue
         default = False
         params = dict(m.named_parameters(recurse=False))
         if params:
@@ -123,15 +125,15 @@ def register_clip_dynamic_load_list_guard():
     if getattr(original, _PATCH_MARKER, False):
         return False
 
-    def guarded_load_list(self, for_dynamic=False, default_device=None):
-        if not for_dynamic:
-            return original(self, for_dynamic=for_dynamic, default_device=default_device)
-
-        if _graph_requires_guard(self.model):
+    def guarded_load_list(self, for_dynamic=False, default_device=None, **kwargs):
+        # `modules` limits the list to part of the model. Older ComfyUI versions
+        # have no such argument, so it is forwarded only when the caller sent it.
+        # Any other argument is one the guard does not know: leave it to ComfyUI.
+        if for_dynamic and not (kwargs.keys() - {"modules"}) and _graph_requires_guard(self.model):
             logger.info("[MultiGPU Issue21] Using non-recursive ModelPatcherDynamic._load_list guard")
-            return _safe_dynamic_load_list(self, default_device=default_device)
+            return _safe_dynamic_load_list(self, default_device=default_device, **kwargs)
 
-        return original(self, for_dynamic=for_dynamic, default_device=default_device)
+        return original(self, for_dynamic=for_dynamic, default_device=default_device, **kwargs)
 
     setattr(guarded_load_list, _PATCH_MARKER, True)
     comfy.model_patcher.ModelPatcherDynamic._load_list = guarded_load_list
